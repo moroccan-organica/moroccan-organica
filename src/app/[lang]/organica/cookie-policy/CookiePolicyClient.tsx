@@ -31,6 +31,8 @@ const COPY = {
             "Google Analytics 4 is configured under Google Consent Mode V2 (Basic Mode): ad_storage, analytics_storage, ad_user_data, and ad_personalization default to \"denied\", and no gtag.js script is loaded before you grant Analytics consent.",
             `Your choice is stored in a minimal first-party cookie (mo_consent_v1) containing a random pseudonymous consent UUID (treated as pseudonymous data under GDPR Art. 4(5), without IP address, email, name, or user account link), retained for ${CONSENT_RETENTION_DAYS} days. Explicit consent choices and changes are also recorded server-side as pseudonymous consent evidence (provisional ${CONSENT_RETENTION_DAYS}-day retention, subject to legal review).`,
             "If you withdraw Analytics consent, tracking is disabled immediately and first-party Google Analytics cookies (_ga, _ga_*) are removed from your browser.",
+            "Browser vs. Server Storage: your active preference cookie (mo_consent_v1) is stored locally in your browser. Separately, explicit consent decisions and subsequent changes are recorded server-side in our Supabase database (cookie_consent_events) using only a random pseudonymous consent UUID, action type, category flags, policy version, and server timestamp—never IP addresses, emails, names, or browsing history—with a provisional 180-day retention period.",
+            "Google Analytics Cookie Lifetime vs. Server Retention: browser cookies (_ga, _ga_*) are capped at 180 days (6 months) with automatic sliding renewal disabled (cookie_update: false) to align with Moroccan CNDP Deliberation No. D-939-2025 (28 November 2025). Server-side GA4 event retention is configured separately inside Google Analytics Admin.",
         ],
         tableTitle: "3. Real Inventory of Cookies & Browser Storage",
         tableHeaders: ["Name / Technology", "Provider", "Category", "Type", "Retention", "Consent", "Purpose"],
@@ -66,6 +68,8 @@ const COPY = {
             "Google Analytics 4 est intégré selon Google Consent Mode V2 en mode basique : ad_storage, analytics_storage, ad_user_data et ad_personalization sont initialisés sur « denied », et le script gtag.js n'est jamais chargé avant votre consentement Analytique.",
             `Votre décision est enregistrée dans un cookie interne minimal (mo_consent_v1) contenant un identifiant UUID aléatoire pseudonymisé (traité comme donnée pseudonymisée au sens de l'art. 4(5) du RGPD, sans adresse IP, e-mail, nom ni compte utilisateur), conservé pendant ${CONSENT_RETENTION_DAYS} jours. Les choix explicites et leurs modifications sont également journalisés côté serveur à titre de preuve pseudonymisée (conservation provisoire de ${CONSENT_RETENTION_DAYS} jours, sous réserve de validation juridique).`,
             "En cas de retrait du consentement Analytique, la collecte est immédiatement stoppée et les cookies _ga / _ga_* sont supprimés.",
+            "Stockage navigateur vs serveur : votre cookie actif (mo_consent_v1) est conservé localement dans votre navigateur. En parallèle, chaque décision explicite ou modification est enregistrée côté serveur dans Supabase (cookie_consent_events) avec uniquement un identifiant UUID aléatoire pseudonymisé, le type d'action, les catégories choisies, la version de la politique et l'horodatage serveur—sans adresse IP, e-mail, nom ni historique de navigation—pour une durée provisoire de 180 jours.",
+            "Durée des cookies GA4 vs conservation serveur : les cookies navigateur (_ga, _ga_*) sont plafonnés à 180 jours (6 mois) sans renouvellement glissant (cookie_update: false) conformément à la délibération CNDP n° D-939-2025 du 28 novembre 2025. La rétention des événements côté serveur GA4 est paramétrée séparément dans Google Analytics Admin.",
         ],
         tableTitle: "3. Inventaire réel des cookies et stockages utilisés",
         tableHeaders: ["Nom / Technologie", "Fournisseur", "Catégorie", "Type", "Durée", "Consentement", "Finalité"],
@@ -101,6 +105,8 @@ const COPY = {
             "يُضبط Google Analytics 4 وفق Google Consent Mode V2 الأساسي: تكون إشارات ad_storage وanalytics_storage وad_user_data وad_personalization مضبوطة على «denied» افتراضياً، ولا يتم تحميل gtag.js أبداً قبل موافقتك على التحليلات.",
             `يُحفظ قرارك في ملف تعريف ارتباط داخلي بسيط (mo_consent_v1) يحتوي على معرّف UUID عشوائي مستعار (يُعامل كبيانات مستعارة وفق المادة 4(5) من GDPR دون عنوان IP أو بريد إلكتروني أو اسم أو حساب)، لمدة ${CONSENT_RETENTION_DAYS} يوماً. كما تُسجَّل قرارات الموافقة الصريحة وتغييراتها على الخادم كدليل مستعار لإثبات الامتثال (مدة احتفاظ مؤقتة ${CONSENT_RETENTION_DAYS} يوماً قابلة للمراجعة القانونية).`,
             "عند سحب الموافقة على التحليلات، يتوقف التتبع فوراً وتُزال ملفات _ga و_ga_* من متصفحك.",
+            "التمييز بين تخزين المتصفح والخادم: يُحفظ ملف تفضيلاتك النشط (mo_consent_v1) محلياً في متصفحك. وبشكل منفصل، تُسجَّل قرارات الموافقة الصريحة وتغييراتها على الخادم في قاعدة بيانات Supabase (جدول cookie_consent_events) باستخدام معرّف UUID عشوائي مستعار، ونوع القرار، والفئات المختارة، وإصدار السياسة، وتوقيت الخادم فقط—دون عنوان IP أو بريد إلكتروني أو اسم أو سجل تصفح—لمدة احتفاظ مؤقتة قدرها 180 يوماً.",
+            "التمييز بين عمر ملفات GA4 ومدة حفظ بيانات الخادم: حُدِّد عمر ملفات تعريف الارتباط (_ga و_ga_*) في المتصفح بحد أقصى 180 يوماً (6 أشهر) مع إيقاف التمديد التلقائي (cookie_update: false) اتساقاً مع مداولة اللجنة الوطنية CNDP رقم D-939-2025 بتاريخ 28 نوفمبر 2025. أما مدة الاحتفاظ بالبيانات على خوادم Google فتُضبط بشكل منفصل داخل إعدادات GA4.",
         ],
         tableTitle: "3. الجرد الفعلي لملفات تعريف الارتباط وتخزين المتصفح",
         tableHeaders: ["الاسم / التقنية", "المزوّد", "الفئة", "النوع", "المدة", "الموافقة", "الغرض"],
@@ -139,7 +145,6 @@ export default function CookiePolicyClient({ lang }: CookiePolicyClientProps) {
             <InnerHero
                 title={t.heroTitle}
                 description={t.heroDesc}
-                backgroundImage="/images/about/moroccanorganica-dhl-global-export-marrakech.webp"
                 breadcrumbs={[
                     {
                         label: isAr ? "الصفحة الرئيسية" : lang === "fr" ? "Accueil" : "Home",

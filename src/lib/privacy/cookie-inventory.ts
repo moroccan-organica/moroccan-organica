@@ -30,9 +30,9 @@ export const COOKIE_INVENTORY: CookieInventoryItem[] = [
             ar: "180 يوماً",
         },
         purpose: {
-            en: "Stores your cookie consent choices, policy version, and timestamp without any personal identifier.",
-            fr: "Enregistre vos choix de consentement aux cookies, la version de la politique et la date sans aucun identifiant personnel.",
-            ar: "يحفظ تفضيلات موافقتك على ملفات تعريف الارتباط وإصدار السياسة وتاريخ التحديث دون أي معرف شخصي.",
+            en: "Stores your cookie consent choices, policy version, timestamp, and a random pseudonymous consent UUID (no IP address, email, name, or account link) so your decision is remembered across visits.",
+            fr: "Enregistre vos choix de consentement, la version de la politique, l'horodatage et un identifiant UUID aléatoire pseudonymisé (sans adresse IP, e-mail, nom ni compte) afin de mémoriser votre décision.",
+            ar: "يحفظ اختيارات موافقتك وإصدار السياسة وتاريخ التحديث ومعرّف UUID عشوائياً مستعاراً (دون عنوان IP أو بريد إلكتروني أو اسم أو حساب) لتذكر قرارك عبر الزيارات.",
         },
         consentRequired: false,
     },
@@ -161,9 +161,9 @@ export const COOKIE_INVENTORY: CookieInventoryItem[] = [
         category: "analytics",
         storageType: "Cookie",
         retention: {
-            en: "Up to 24 months (removed immediately if Analytics consent is withdrawn)",
-            fr: "Jusqu'à 24 mois (supprimés immédiatement en cas de retrait du consentement Analytique)",
-            ar: "حتى 24 شهراً (تُحذف فوراً عند سحب الموافقة على التحليلات)",
+            en: "Up to 180 days (6 months max, cookie_update=false; deleted immediately on withdrawal). Server-side GA4 data retention is configured separately in GA4 Admin.",
+            fr: "Jusqu'à 180 jours (6 mois max, cookie_update=false ; supprimés immédiatement en cas de retrait). La conservation serveur GA4 se paramètre séparément dans GA4 Admin.",
+            ar: "حتى 180 يوماً كحد أقصى (6 أشهر، مع إيقاف التجديد التلقائي وحذف فوري عند سحب الموافقة). تُضبط مدة احتفاظ بيانات الخادم في GA4 بشكل منفصل.",
         },
         purpose: {
             en: "Measures aggregated website traffic, page popularity, and navigation trends under Google Consent Mode V2 (Basic). Never loaded before Analytics consent.",

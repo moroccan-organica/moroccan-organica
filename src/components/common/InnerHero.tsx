@@ -19,7 +19,7 @@ interface InnerHeroProps {
     title: string;
     description?: string;
     badge?: string;
-    backgroundImage: string;
+    backgroundImage?: string;
     imageAlt?: string;
     titleTag?: "h1" | "h2";
     breadcrumbs?: Breadcrumb[];
@@ -43,15 +43,15 @@ export default function InnerHero({
             <SplitHeroBackdrop />
 
             <div className="container-main relative z-10">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div className={backgroundImage ? "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center" : "max-w-3xl mx-auto"}>
                     <motion.div
-                        className="lg:col-span-6 space-y-5 text-start"
+                        className={backgroundImage ? "lg:col-span-6 space-y-5 text-start" : "space-y-4 text-center flex flex-col items-center"}
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.7 }}
                     >
                         {breadcrumbs && breadcrumbs.length > 0 && (
-                            <nav className="flex flex-wrap items-center gap-2 text-[#2A4C35]/80 text-xs md:text-sm font-semibold uppercase tracking-widest">
+                            <nav className={`flex flex-wrap items-center gap-2 text-[#2A4C35]/80 text-xs md:text-sm font-semibold uppercase tracking-widest ${backgroundImage ? "" : "justify-center"}`}>
                                 {breadcrumbs.map((crumb, idx) => (
                                     <React.Fragment key={idx}>
                                         {crumb.href ? (
@@ -78,29 +78,31 @@ export default function InnerHero({
                         </TitleTag>
                         <div className="w-16 h-[2px] bg-[#C59A19] rounded-full" />
                         {description && (
-                            <p className="text-base sm:text-lg text-[#2A4C35] max-w-xl leading-relaxed font-medium">
+                            <p className={`text-base sm:text-lg text-[#2A4C35] leading-relaxed font-medium ${backgroundImage ? "max-w-xl" : "max-w-2xl"}`}>
                                 {description}
                             </p>
                         )}
                     </motion.div>
 
-                    <motion.div
-                        className="lg:col-span-6"
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.7, delay: 0.1 }}
-                    >
-                        <div className={HERO_IMAGE_CARD_CLASS}>
-                            <Image
-                                src={backgroundImage}
-                                alt={imageAlt || title}
-                                fill
-                                sizes="(max-width: 1024px) 100vw, 50vw"
-                                className="object-cover object-center"
-                                priority
-                            />
-                        </div>
-                    </motion.div>
+                    {backgroundImage && (
+                        <motion.div
+                            className="lg:col-span-6"
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.7, delay: 0.1 }}
+                        >
+                            <div className={HERO_IMAGE_CARD_CLASS}>
+                                <Image
+                                    src={backgroundImage}
+                                    alt={imageAlt || title}
+                                    fill
+                                    sizes="(max-width: 1024px) 100vw, 50vw"
+                                    className="object-cover object-center"
+                                    priority
+                                />
+                            </div>
+                        </motion.div>
+                    )}
                 </div>
             </div>
         </section>

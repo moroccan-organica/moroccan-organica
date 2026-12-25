@@ -68,20 +68,22 @@ function enableGoogleAnalytics(gaId: string, prefs: ConsentPreferences): void {
         window.__moGaScriptLoaded = true;
     }
 
+    // 180-day (6-month) max cookie lifetime to align with CNDP Deliberation D-939-2025.
+    // cookie_update: false prevents sliding renewal beyond 6 months from initial consent.
+    const gaConfig = {
+        anonymize_ip: true,
+        cookie_expires: 180 * 24 * 60 * 60,
+        cookie_update: false,
+        allow_google_signals: prefs.marketing,
+        allow_ad_personalization_signals: prefs.marketing,
+    };
+
     if (window.__moGaConfiguredId !== gaId) {
         window.__moGaConfiguredId = gaId;
         window.gtag?.("js", new Date());
-        window.gtag?.("config", gaId, {
-            anonymize_ip: true,
-            allow_google_signals: prefs.marketing,
-            allow_ad_personalization_signals: prefs.marketing,
-        });
+        window.gtag?.("config", gaId, gaConfig);
     } else {
-        window.gtag?.("config", gaId, {
-            anonymize_ip: true,
-            allow_google_signals: prefs.marketing,
-            allow_ad_personalization_signals: prefs.marketing,
-        });
+        window.gtag?.("config", gaId, gaConfig);
     }
 }
 

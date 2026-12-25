@@ -47,7 +47,8 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
             { label: "Legal Entity", value: "ORGANICA GROUP — Société à Responsabilité Limitée à Associé Unique (SARL AU)" },
             { label: "Commercial Register (RC)", value: "RC 97533 — Commercial Court of Marrakech (Tribunal de commerce Marrakech)" },
             { label: "ICE", value: "002289651000045" },
-            { label: "Registered Office", value: "LOT 377 N°3/6 1ER ETAGE ZONE INDUSTRIEL SIDI GHANEM MARRAKECH, Marrakech, Kingdom of Morocco" },
+            { label: "Registered Office (Siège Social)", value: "LOT 377 N°3/6 1ER ETAGE ZONE INDUSTRIEL SIDI GHANEM MARRAKECH, Marrakech, Kingdom of Morocco" },
+            { label: "Operational / Commercial Address", value: "JW8W+XC8, Rue El Bayrouni, Marrakech 40150, Morocco" },
             { label: "Privacy Contact", value: "contact@moroccanorganica.com | +212 648-273228" },
         ],
         manageCookiesBtn: "Manage Cookie Preferences",
@@ -101,7 +102,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                 title: "5. Legal Bases for Processing",
                 bullets: [
                     "Performance of a Contract or Pre-Contractual Steps: processing Shop orders, delivery details, wholesale quotes, and sample requests initiated at your request.",
-                    "Compliance with Legal Obligations: retaining invoices, tax records, and export documentation required by Moroccan law.",
+                    "Compliance with Legal Obligations: retaining invoices, tax records, and export documentation required by Moroccan law, as well as maintaining minimal pseudonymous consent evidence (legal compliance & accountability under Law 09-08 and GDPR Art. 5(2) / 7(1)).",
                     "Your Explicit Consent: loading optional Functional cookies/embeds (such as embedded Google Maps), Analytics tracking (Google Analytics 4, Vercel Analytics), and sending optional newsletter communications. You may withdraw consent at any time.",
                     "Legitimate Interests: maintaining platform security, preventing bot/spam abuse via Cloudflare Turnstile, and protecting the integrity of our infrastructure, balanced against your rights and freedoms.",
                 ],
@@ -144,7 +145,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                     "Order, Invoice & Export Accounting Records: retained for up to 10 years in accordance with Moroccan commercial and tax retention requirements.",
                     "Customer Support & B2B Quotation Inquiries: retained for up to 3 years from the last active correspondence, unless converted into an active commercial relationship.",
                     "Cookie Consent Preferences (mo_consent_v1) & Server Evidence Log: browser cookie stored for 180 days (6 months). Explicit consent decisions and changes are also recorded server-side using a random pseudonymous UUID (no IP address, email, name, or browsing history) for a provisional 180-day retention period pending final legal validation.",
-                    "Analytics Cookies (_ga, _ga_*): only created if you grant Analytics consent; retained per Google Analytics configuration (up to 24 months) and cleared immediately when you withdraw Analytics consent.",
+                    "Analytics Cookies (_ga, _ga_*): only created if you grant Analytics consent; browser cookie lifetime is capped at 180 days (6 months, cookie_update: false) to align with CNDP Deliberation No. D-939-2025, and cookies are deleted immediately upon withdrawal. Server-side GA4 event retention is configured separately in GA4 Admin.",
                     "Newsletter Subscriptions: retained until you unsubscribe or request deletion.",
                 ],
             },
@@ -235,7 +236,8 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
             { label: "Raison sociale", value: "ORGANICA GROUP — Société à Responsabilité Limitée à Associé Unique (SARL AU)" },
             { label: "Registre du Commerce (RC)", value: "RC 97533 — Tribunal de commerce de Marrakech" },
             { label: "ICE", value: "002289651000045" },
-            { label: "Siège social", value: "LOT 377 N°3/6 1ER ETAGE ZONE INDUSTRIEL SIDI GHANEM MARRAKECH, Marrakech, Royaume du Maroc" },
+            { label: "Siège social (officiel)", value: "LOT 377 N°3/6 1ER ETAGE ZONE INDUSTRIEL SIDI GHANEM MARRAKECH, Marrakech, Royaume du Maroc" },
+            { label: "Adresse opérationnelle / commerciale", value: "JW8W+XC8, Rue El Bayrouni, Marrakech 40150, Maroc" },
             { label: "Contact confidentialité", value: "contact@moroccanorganica.com | +212 648-273228" },
         ],
         manageCookiesBtn: "Gérer mes préférences de cookies",
@@ -289,7 +291,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                 title: "5. Bases légales",
                 bullets: [
                     "Exécution d'un contrat ou de mesures précontractuelles (commandes, devis, échantillons).",
-                    "Obligation légale (conservation des factures et pièces comptables et d'exportation).",
+                    "Obligation légale : conservation des factures et pièces comptables/exportation, et tenue de preuves minimales pseudonymisées de consentement (principe de responsabilité au titre de la loi 09-08 et du RGPD art. 5(2) / 7(1)).",
                     "Consentement explicite (cookies fonctionnels, carte Google Maps intégrée, Google Analytics 4, Vercel Analytics et newsletter). Retirable à tout moment.",
                     "Intérêt légitime (sécurité de la plateforme, prévention du spam via Cloudflare Turnstile).",
                 ],
@@ -332,7 +334,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                     "Commandes, factures et documents comptables/export : jusqu'à 10 ans conformément aux obligations légales marocaines.",
                     "Demandes de contact et devis B2B : jusqu'à 3 ans après le dernier échange actif.",
                     "Préférences de cookies (mo_consent_v1) et journal de preuve : cookie conservé 180 jours (6 mois) dans votre navigateur. Les décisions explicites sont également enregistrées côté serveur via un identifiant UUID aléatoire pseudonymisé (sans IP, e-mail, nom ni historique de navigation) pendant une durée provisoire de 180 jours en attente de validation juridique.",
-                    "Cookies Google Analytics (_ga, _ga_*) : créés uniquement en cas d'acceptation Analytique (jusqu'à 24 mois) et supprimés immédiatement en cas de retrait.",
+                    "Cookies Google Analytics (_ga, _ga_*) : créés uniquement en cas d'acceptation Analytique ; durée de vie navigateur plafonnée à 180 jours (6 mois, cookie_update: false) conformément à la délibération CNDP n° D-939-2025, et supprimés immédiatement en cas de retrait. La conservation serveur GA4 se règle séparément dans GA4 Admin.",
                     "Newsletter : jusqu'à votre désinscription ou demande de suppression.",
                 ],
             },
@@ -423,7 +425,8 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
             { label: "الاسم القانوني للشركة", value: "ORGANICA GROUP — شركة ذات مسؤولية محدودة ذات شريك وحيد (SARL AU)" },
             { label: "السجل التجاري (RC)", value: "97533 — المحكمة التجارية بمراكش" },
             { label: "التعريف الموحد للمقاولة (ICE)", value: "002289651000045" },
-            { label: "المقر الاجتماعي", value: "LOT 377 N°3/6 1ER ETAGE ZONE INDUSTRIEL SIDI GHANEM MARRAKECH، مراكش، المملكة المغربية" },
+            { label: "المقر الاجتماعي (الرسمي)", value: "LOT 377 N°3/6 1ER ETAGE ZONE INDUSTRIEL SIDI GHANEM MARRAKECH، مراكش، المملكة المغربية" },
+            { label: "العنوان التشغيلي والتجاري", value: "JW8W+XC8، شارع البيروني، مراكش 40150، المغرب" },
             { label: "التواصل بشأن الخصوصية", value: "contact@moroccanorganica.com | +212 648-273228" },
         ],
         manageCookiesBtn: "إدارة تفضيلات ملفات تعريف الارتباط",
@@ -477,7 +480,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                 title: "5. الأسس القانونية للمعالجة",
                 bullets: [
                     "تنفيذ عقد أو إجراءات ما قبل التعاقد (الطلبات، عروض الأسعار، طلبات العينات).",
-                    "الامتثال لالتزام قانوني (حفظ الفواتير والوثائق المحاسبية والتصديرية).",
+                    "الامتثال لالتزام قانوني: حفظ الفواتير والوثائق المحاسبية والتصديرية، والاحتفاظ بأدلة مستعارة مختصرة للموافقة لإثبات الامتثال بموجب القانون 09-08 ومبدأ المساءلة في GDPR.",
                     "موافقتك الصريحة (ملفات الوظائف، خريطة Google المضمّنة، Google Analytics 4، Vercel Analytics، والنشرة البريدية) مع إمكانية سحبها في أي وقت.",
                     "المصلحة المشروعة (أمن الموقع وحماية النماذج من البريد العشوائي عبر Cloudflare Turnstile).",
                 ],
@@ -520,7 +523,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                     "سجلات الطلبات والفواتير والوثائق المحاسبية والتصديرية: حتى 10 سنوات وفق القوانين التجارية والضريبية المغربية.",
                     "استفسارات التواصل وعروض الأسعار B2B: حتى 3 سنوات من آخر تواصل نشط.",
                     "تفضيلات ملفات تعريف الارتباط (mo_consent_v1) وسجل الإثبات: يُحفظ ملف المتصفح لمدة 180 يوماً (6 أشهر)، كما تُسجَّل قرارات الموافقة الصريحة على الخادم باستخدام معرّف UUID عشوائي مستعار (دون عنوان IP أو بريد إلكتروني أو سجل تصفح) لمدة احتفاظ مؤقتة قدرها 180 يوماً قيد المراجعة القانونية.",
-                    "ملفات Google Analytics (_ga, _ga_*): تُنشأ فقط عند قبول التحليلات (حتى 24 شهراً) وتُحذف فوراً عند سحب الموافقة.",
+                    "ملفات Google Analytics (_ga, _ga_*): تُنشأ فقط عند قبول التحليلات؛ حُدِّد عمرها في المتصفح بحد أقصى 180 يوماً (6 أشهر، cookie_update: false) اتساقاً مع مداولة CNDP رقم D-939-2025، وتُحذف فوراً عند سحب الموافقة. أما مدة الاحتفاظ بالبيانات على خوادم Google فتُضبط بشكل منفصل داخل GA4 Admin.",
                     "الاشتراك في النشرة البريدية: حتى إلغاء الاشتراك أو طلب الحذف.",
                 ],
             },
@@ -616,7 +619,6 @@ export default function PrivacyPolicyClient({ lang }: PrivacyPolicyClientProps) 
             <InnerHero
                 title={t.heroTitle}
                 description={t.heroDesc}
-                backgroundImage="/images/about/moroccanorganica-dhl-global-export-marrakech.webp"
                 breadcrumbs={[
                     {
                         label: isAr ? "الصفحة الرئيسية" : lang === "fr" ? "Accueil" : "Home",

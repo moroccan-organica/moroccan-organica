@@ -156,7 +156,6 @@ export default function LegalNoticeClient({ lang }: LegalNoticeClientProps) {
             <InnerHero
                 title={t.heroTitle}
                 description={t.heroDesc}
-                backgroundImage="/images/about/moroccanorganica-dhl-global-export-marrakech.webp"
                 breadcrumbs={[
                     {
                         label: isAr ? "الصفحة الرئيسية" : lang === "fr" ? "Accueil" : "Home",
