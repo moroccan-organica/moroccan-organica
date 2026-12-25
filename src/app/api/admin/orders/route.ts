@@ -1,17 +1,11 @@
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { PRIVATE_NO_STORE_HEADERS, requireAdminSession } from '@/lib/admin-auth';
 
 export async function GET() {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
-        if (session.user?.role !== 'ADMIN') {
-            return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-        }
+        const { errorResponse } = await requireAdminSession();
+        if (errorResponse) return errorResponse;
 
         const { data: orders, error } = await supabaseAdmin
             .from('Order')
@@ -56,12 +50,14 @@ export async function GET() {
             }))
         }));
 
-        return NextResponse.json(formattedOrders);
+        return NextResponse.json(formattedOrders, {
+            headers: PRIVATE_NO_STORE_HEADERS,
+        });
     } catch (error) {
         console.error('Error fetching orders:', error);
         return NextResponse.json(
             { error: 'Failed to fetch orders' },
-            { status: 500 }
+            { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
         );
     }
 }

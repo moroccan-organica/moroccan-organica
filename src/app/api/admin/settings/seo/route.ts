@@ -1,15 +1,12 @@
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { requireAdminSession } from '@/lib/admin-auth';
 import { SEOSettings } from '@/types/seo';
 
 export async function GET() {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session || session.user.role !== 'ADMIN') {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+        const { errorResponse } = await requireAdminSession();
+        if (errorResponse) return errorResponse;
 
         const { data: settings, error } = await supabaseAdmin
             .from('GlobalSeoSetting')
@@ -57,10 +54,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
     try {
-        const session = await getServerSession(authOptions);
-        if (!session || session.user.role !== 'ADMIN') {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+        const { errorResponse } = await requireAdminSession();
+        if (errorResponse) return errorResponse;
 
         const body = await req.json() as SEOSettings;
 
