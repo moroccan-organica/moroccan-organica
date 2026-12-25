@@ -5,6 +5,8 @@ import Header from './Header';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
 import { MarketingModal } from './MarketingModal';
+import { CookieBanner } from '@/components/privacy/CookieBanner';
+import { CookiePreferencesModal } from '@/components/privacy/CookiePreferencesModal';
 
 interface LayoutContentProps {
   children: React.ReactNode;
@@ -28,6 +30,8 @@ export function LayoutContent({ children, dict, lang, topProducts = [] }: Layout
       <Footer dict={dict} lang={lang} topProducts={topProducts} />
       <WhatsAppButton />
       <MarketingModal lang={lang} />
+      <CookieBanner lang={lang} />
+      <CookiePreferencesModal lang={lang} />
     </>
   );
 }

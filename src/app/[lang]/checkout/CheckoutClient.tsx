@@ -18,6 +18,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { StripeElements, type StripeElementsHandle } from "@/components/checkout/StripeElements";
 import { PayPalRedirectButton } from "@/components/checkout/PayPalRedirectButton";
+import { FormPrivacyNotice } from "@/components/privacy/FormPrivacyNotice";
+import { getLocalizedHref } from "@/lib/utils";
 import { useRef } from "react";
 
 const checkoutSchema = z.object({
@@ -717,6 +719,8 @@ export function CheckoutClient({ dict, lang }: CheckoutClientProps) {
                                         </div>
                                     )}
 
+                                    <FormPrivacyNotice lang={lang} variant="order" className="mb-4" />
+
                                     <Button
                                         type="submit"
                                         className="w-full btn-accent py-6 text-lg"
@@ -738,11 +742,11 @@ export function CheckoutClient({ dict, lang }: CheckoutClientProps) {
 
                                     <p className="text-xs text-center text-muted-foreground mt-4">
                                         {dict.terms || "By placing your order, you agree to our"}{" "}
-                                        <Link prefetch={false} href={`/${lang}/terms-conditions`} className="underline hover:text-primary">
+                                        <Link prefetch={false} href={getLocalizedHref("/organica/terms-conditions", lang)} className="underline hover:text-primary">
                                             {dict.termsLink || "Terms of Service"}
                                         </Link>{" "}
                                         {dict.and || "and"}{" "}
-                                        <Link prefetch={false} href={`/${lang}/privacy-policy`} className="underline hover:text-primary">
+                                        <Link prefetch={false} href={getLocalizedHref("/organica/privacy-policy", lang)} className="underline hover:text-primary">
                                             {dict.privacyLink || "Privacy Policy"}
                                         </Link>
                                         .

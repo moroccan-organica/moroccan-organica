@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Send, PackageCheck, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TurnstileWidget } from "@/components/common/TurnstileWidget";
+import { FormPrivacyNotice } from "@/components/privacy/FormPrivacyNotice";
 
 interface QuoteFormProps {
     lang: string;
@@ -301,6 +302,8 @@ export function WholesaleQuoteForm({ lang, productName, slug }: QuoteFormProps) 
                 {errorMsg && (
                     <p className="text-sm text-red-600 font-medium">{errorMsg}</p>
                 )}
+
+                <FormPrivacyNotice lang={lang} variant="inquiry" />
 
                 <button
                     type="submit"

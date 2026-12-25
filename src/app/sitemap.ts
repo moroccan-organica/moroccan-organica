@@ -46,7 +46,10 @@ const CORE_ROUTES: { path: string; systemName?: string }[] = [
     { path: '/organica/delivery-information', systemName: 'DELIVERY_INFO' },
     { path: '/organica/how-to-order-pay', systemName: 'HOW_TO_ORDER' },
     { path: '/organica/privacy-policy', systemName: 'PRIVACY_POLICY' },
+    { path: '/organica/cookie-policy' },
+    { path: '/organica/legal-notice' },
     { path: '/organica/terms-conditions', systemName: 'TERMS_CONDITIONS' },
+    { path: '/organica/return-refund-policy' },
     { path: '/organica/quality-control' },
     { path: '/organica/free-sample' },
 ];

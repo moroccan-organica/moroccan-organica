@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Send, MessageCircle } from "lucide-react";
 import { VerifiedBadgeIcon } from "@/components/common/VerifiedBadgeIcon";
 import { TurnstileWidget } from "@/components/common/TurnstileWidget";
+import { FormPrivacyNotice } from "@/components/privacy/FormPrivacyNotice";
 
 interface FreeSampleFormProps {
   lang: string;
@@ -304,6 +305,8 @@ export function FreeSampleForm({ lang }: FreeSampleFormProps) {
       />
 
       {errorMsg && <p className="text-sm text-red-600 font-medium">{errorMsg}</p>}
+
+      <FormPrivacyNotice lang={lang} variant="inquiry" />
 
       <div className="flex flex-wrap items-center gap-4">
         <button

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { incrementPostViewCount } from '@/lib/blog/actions';
+import { useConsent } from '@/components/privacy/ConsentProvider';
 
 interface BlogPostViewTrackerProps {
     postId: string;
@@ -10,8 +11,11 @@ interface BlogPostViewTrackerProps {
 
 const BOT_UA_PATTERN = /bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|whatsapp|bingpreview/i;
 
-export function BlogPostViewTracker({ postId, title }: BlogPostViewTrackerProps) {
+export function BlogPostViewTracker({ postId }: BlogPostViewTrackerProps) {
+    const { preferences } = useConsent();
+
     useEffect(() => {
+        if (!preferences.analytics) return;
         if (!postId || typeof window === 'undefined') return;
         if (navigator.webdriver || BOT_UA_PATTERN.test(navigator.userAgent)) return;
 
@@ -34,7 +38,7 @@ export function BlogPostViewTracker({ postId, title }: BlogPostViewTrackerProps)
         }, 3000);
 
         return () => window.clearTimeout(timer);
-    }, [postId]);
+    }, [postId, preferences.analytics]);
 
     return null;
 }

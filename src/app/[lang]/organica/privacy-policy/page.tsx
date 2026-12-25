@@ -4,6 +4,8 @@ import PrivacyPolicyClient from "./PrivacyPolicyClient";
 import { getLocalizedHref } from "@/lib/utils";
 import { buildAlternates } from "@/lib/seo/alternates";
 
+export const revalidate = 2592000;
+
 const SLUG = "privacy-policy";
 
 export async function generateMetadata({
@@ -16,20 +18,23 @@ export async function generateMetadata({
     const globalSeo = await getGlobalSeoSettings(lang);
     const meta = {
         en: {
-            title: "Organica Group - Privacy policy",
-            description: "moroccanorganica.com we,us or the \"Company\" is committed to guarantee the privacy protection. We understand the importance of keeping personal information private and secure. This policy describes generally how we manage personal information. If you would like more information, please don’t hesitate to contact us.",
-            keywords: "Organica Group privacy policy,moroccanorganica.com terms"
-        },
-        ar: {
-            title: "Organica Group - سياسة الخصوصية",
-            description: "moroccanorganica.com نحن أو \"الشركة\" ملتزمون بضمان حماية الخصوصية. نحن نتفهم أهمية الحفاظ على خصوصية المعلومات الشخصية وأمانها. تصف هذه السياسة بشكل عام كيفية إدارتنا للمعلومات الشخصية. إذا كنت ترغب في مزيد من المعلومات ، فلا تتردد في الاتصال بنا. ",
-            keywords: "سياسة خصوصية Organica Group ، شروط moroccanorganica.com"
+            title: "Privacy Policy | ORGANICA GROUP (Moroccan Organica)",
+            description:
+                "Learn how ORGANICA GROUP (SARL AU) collects, uses, protects, and manages your personal data and cookie preferences on moroccanorganica.com under Moroccan Law 09-08 and international privacy standards.",
+            keywords: "Organica Group privacy policy, Moroccan Organica data protection, Law 09-08, GDPR, cookies",
         },
         fr: {
-            title: "Organica Group - Politique de confidentialité",
-            description: "moroccanorganica.com nous, ou la \"Société\" s'engage à garantir la protection de la vie privée. Nous comprenons l'importance de garder les informations personnelles privées et sécurisées. Cette politique décrit généralement comment nous gérons les informations personnelles. Si vous souhaitez plus d'informations, n'hésitez pas à nous contacter.",
-            keywords: "Organica Group politique de confidentialité, moroccanorganica.com conditions"
-        }
+            title: "Politique de confidentialité | ORGANICA GROUP (Moroccan Organica)",
+            description:
+                "Découvrez comment ORGANICA GROUP (SARL AU) collecte, utilise et protège vos données personnelles et vos préférences de cookies sur moroccanorganica.com conformément à la loi 09-08 et au RGPD.",
+            keywords: "Politique de confidentialité Organica Group, protection des données, loi 09-08, RGPD, cookies",
+        },
+        ar: {
+            title: "سياسة الخصوصية | ORGANICA GROUP (Moroccan Organica)",
+            description:
+                "تعرف على كيفية جمع وحماية وإدارة بياناتك الشخصية وتفضيلات ملفات تعريف الارتباط لدى شركة ORGANICA GROUP (SARL AU) على موقع moroccanorganica.com وفق القانون المغربي 09-08.",
+            keywords: "سياسة الخصوصية Organica Group، حماية البيانات الشخصية، القانون 09-08، ملفات تعريف الارتباط",
+        },
     };
 
     const currentMeta = meta[lang as keyof typeof meta] || meta.en;

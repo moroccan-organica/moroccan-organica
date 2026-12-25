@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { useConsent } from "@/components/privacy/ConsentProvider";
 
 interface MarketingModalProps {
     lang: string;
@@ -35,9 +36,13 @@ const MODAL_SEEN_KEY = "moroccan_organica_promo_modal_seen";
 
 export function MarketingModal({ lang }: MarketingModalProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const seenInSessionRef = useRef(false);
+    const { preferences, hasDecision } = useConsent();
     const t = copy[(lang as LangKey)] || copy.en;
 
     const markSeen = () => {
+        seenInSessionRef.current = true;
+        if (!preferences.functional) return;
         try {
             localStorage.setItem(MODAL_SEEN_KEY, "1");
         } catch {
@@ -55,12 +60,18 @@ export function MarketingModal({ lang }: MarketingModalProps) {
     };
 
     useEffect(() => {
-        try {
-            if (localStorage.getItem(MODAL_SEEN_KEY) === "1") {
-                return;
+        // Wait until cookie choice is made so promotional UI never competes with the consent banner.
+        if (!hasDecision || seenInSessionRef.current) return;
+
+        if (preferences.functional) {
+            try {
+                if (localStorage.getItem(MODAL_SEEN_KEY) === "1") {
+                    seenInSessionRef.current = true;
+                    return;
+                }
+            } catch {
+                // Continue if localStorage is unavailable
             }
-        } catch {
-            // Continue if localStorage is unavailable
         }
 
         // Avoid intrusive interstitials on small mobile screens (Google Page Experience guideline)
@@ -69,12 +80,19 @@ export function MarketingModal({ lang }: MarketingModalProps) {
         }
 
         const timer = setTimeout(() => {
-            markSeen();
+            seenInSessionRef.current = true;
+            if (preferences.functional) {
+                try {
+                    localStorage.setItem(MODAL_SEEN_KEY, "1");
+                } catch {
+                    // Ignore storage errors
+                }
+            }
             setIsOpen(true);
         }, 12000);
 
         return () => clearTimeout(timer);
-    }, []);
+    }, [hasDecision, preferences.functional]);
 
     if (!isOpen) return null;
 

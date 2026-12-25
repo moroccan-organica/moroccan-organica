@@ -3,12 +3,15 @@
 import { motion, MotionProps } from "framer-motion";
 import { Mail, Phone, MapPin, Clock, Send, Check } from "lucide-react";
 import { useState, ComponentType } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TurnstileWidget } from "@/components/common/TurnstileWidget";
+import { FormPrivacyNotice } from "@/components/privacy/FormPrivacyNotice";
+import { ConsentGatedMap } from "@/components/privacy/ConsentGatedMap";
 
 interface ContactInfoItem {
     type: string;
@@ -84,6 +87,8 @@ const iconMap: Record<string, IconComponent> = {
 };
 
 export default function ContactClient({ data, dict }: ContactClientProps) {
+    const pathname = usePathname();
+    const lang = pathname?.startsWith("/fr") ? "fr" : pathname?.startsWith("/ar") ? "ar" : "en";
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [turnstileToken, setTurnstileToken] = useState("");
@@ -445,6 +450,8 @@ export default function ContactClient({ data, dict }: ContactClientProps) {
                                         <p className="text-sm text-red-600 font-medium">{errorMsg}</p>
                                     )}
 
+                                    <FormPrivacyNotice lang={lang} variant="inquiry" />
+
                                     <Button
                                         type="submit"
                                         disabled={isSubmitting}
@@ -539,13 +546,12 @@ export default function ContactClient({ data, dict }: ContactClientProps) {
                     </div>
 
                     <div className="relative rounded-2xl overflow-hidden border border-border shadow-md bg-white h-[380px] md:h-[450px]">
-                        <iframe
+                        <ConsentGatedMap
+                            lang={lang}
                             title="Moroccan Organica — JW8W+XC8, Rue El Bayrouni, Marrakech 40150"
-                            src="https://www.google.com/maps?q=JW8W%2BXC8%2C+Rue+El+Bayrouni%2C+Marrakech+40150%2C+Morocco&output=embed"
-                            className="w-full h-full border-0"
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            allowFullScreen
+                            embedSrc="https://www.google.com/maps?q=JW8W%2BXC8%2C+Rue+El+Bayrouni%2C+Marrakech+40150%2C+Morocco&output=embed"
+                            externalHref="https://www.google.com/maps/search/?api=1&query=JW8W%2BXC8%2C+Rue+El+Bayrouni%2C+Marrakech+40150%2C+Morocco"
+                            addressLabel={content.map.address || "JW8W+XC8, Rue El Bayrouni, Marrakech 40150, Morocco"}
                         />
                     </div>
                 </div>

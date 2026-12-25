@@ -5,8 +5,6 @@ import { Providers } from "@/app/providers";
 import { getDictionary } from '@/lib/dictionaries';
 import { LayoutContent } from "@/components/common/LayoutContent";
 import { getWholesaleProducts, getGlobalSeoSettings } from "@/lib/queries";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
 import { organizationSchema, localBusinessSchema, renderSchemas } from "@/lib/seo/schemas";
 import { buildAlternates } from "@/lib/seo/alternates";
@@ -176,25 +174,6 @@ export default async function RootLayout({
             {children}
           </LayoutContent>
         </Providers>
-        <Analytics />
-        <SpeedInsights />
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <Script
-              id="google-analytics"
-              strategy="lazyOnload"
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
-            />
-            <Script id="google-analytics-inline" strategy="lazyOnload">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
-              `}
-            </Script>
-          </>
-        )}
       </body>
     </html>
   );

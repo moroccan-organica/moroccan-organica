@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Send, PackageCheck } from "lucide-react";
 import { TurnstileWidget } from "@/components/common/TurnstileWidget";
+import { FormPrivacyNotice } from "@/components/privacy/FormPrivacyNotice";
 
 interface RFQFormContent {
   title?: string;
@@ -39,6 +41,8 @@ interface AboutContent {
 }
 
 const RFQSection = ({ data, aboutData }: { data: RFQContent; aboutData: AboutContent }) => {
+  const pathname = usePathname();
+  const lang = pathname?.startsWith("/fr") ? "fr" : pathname?.startsWith("/ar") ? "ar" : "en";
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -282,6 +286,8 @@ const RFQSection = ({ data, aboutData }: { data: RFQContent; aboutData: AboutCon
                   {errorMsg && (
                     <p className="text-sm text-red-600 font-medium">{errorMsg}</p>
                   )}
+
+                  <FormPrivacyNotice lang={lang} variant="inquiry" />
 
                   <button
                     type="submit"

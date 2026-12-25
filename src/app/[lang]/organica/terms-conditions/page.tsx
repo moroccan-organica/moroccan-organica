@@ -4,6 +4,8 @@ import TermsConditionsClient from "./TermsConditionsClient";
 import { getLocalizedHref } from "@/lib/utils";
 import { buildAlternates } from "@/lib/seo/alternates";
 
+export const revalidate = 2592000;
+
 const SLUG = "terms-conditions";
 
 export async function generateMetadata({
@@ -16,20 +18,23 @@ export async function generateMetadata({
     const globalSeo = await getGlobalSeoSettings(lang);
     const meta = {
         en: {
-            title: "Organica Group - Terms & Conditions",
-            description: "Terms & Conditions Organica Group SARL This agreement was written in English.",
-            keywords: "Organica Group SARL Terms & Conditions,moroccanorganica.com Terms and Conditions"
-        },
-        ar: {
-            title: "Organica Group - الشروط والأحكام",
-            description: "Terms & Conditions Organica Group SARL تمت كتابة هذه الاتفاقية باللغة الإنجليزية.",
-            keywords: "شروط وأحكام شركة Organica Group SARL ، شروط وأحكام moroccanorganica.com"
+            title: "Terms & Conditions | ORGANICA GROUP (Moroccan Organica)",
+            description:
+                "Website terms of use and e-commerce / B2B wholesale conditions of sale for ORGANICA GROUP (SARL AU) on moroccanorganica.com.",
+            keywords: "Organica Group Terms & Conditions, Moroccan Organica terms of sale, B2B wholesale terms",
         },
         fr: {
-            title: "Organica Group - Conditions Générales",
-            description: "Conditions Générales Organica Group SARL Cet accord a été rédigé en anglais.",
-            keywords: "Organica Group SARL Conditions Générales, moroccanorganica.com Conditions Générales"
-        }
+            title: "Conditions Générales | ORGANICA GROUP (Moroccan Organica)",
+            description:
+                "Conditions générales d'utilisation du site et conditions de vente en ligne et B2B en gros d'ORGANICA GROUP (SARL AU) sur moroccanorganica.com.",
+            keywords: "Conditions Générales Organica Group, CGU, CGV, grossiste cosmétique marocain",
+        },
+        ar: {
+            title: "الشروط والأحكام | ORGANICA GROUP (Moroccan Organica)",
+            description:
+                "الشروط العامة لاستخدام الموقع وشروط البيع الإلكتروني والبيع بالجملة لشركة ORGANICA GROUP (SARL AU) على موقع moroccanorganica.com.",
+            keywords: "شروط وأحكام Organica Group، شروط البيع، موروكان أورغانيكا",
+        },
     };
 
     const currentMeta = meta[lang as keyof typeof meta] || meta.en;
