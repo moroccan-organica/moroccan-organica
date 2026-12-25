@@ -1,5 +1,6 @@
 export type ConsentCategory = "necessary" | "functional" | "analytics" | "marketing";
 export type ConsentStatus = "accepted" | "rejected" | "customized";
+export type ConsentEventAction = "accepted" | "rejected" | "customized" | "withdrawn";
 
 export interface ConsentPreferences {
     necessary: true;
@@ -14,6 +15,49 @@ export interface ConsentRecord {
     categories: ConsentPreferences;
     updatedAt: string;
     expiresAt: string;
+    /** Random pseudonymous UUID generated once per consent lifecycle (no PII). */
+    consentId?: string;
+}
+
+export interface ConsentEventPayload {
+    consentId: string;
+    idempotencyKey: string;
+    action: ConsentEventAction;
+    functional: boolean;
+    analytics: boolean;
+    marketing: boolean;
+    policyVersion: string;
+}
+
+export interface ConsentEvidenceResult {
+    status:
+        | "recorded"
+        | "duplicate_ignored"
+        | "degraded_pending_migration"
+        | "degraded_budget_reached"
+        | "degraded_rate_limited"
+        | "degraded_unavailable"
+        | "degraded_invalid";
+    persisted: boolean;
+    allowOptionalTracking: boolean;
+}
+
+export function isActionConsistentWithCategories(
+    action: ConsentEventAction,
+    functional: boolean,
+    analytics: boolean,
+    marketing: boolean
+): boolean {
+    if (action === "accepted") {
+        return functional && analytics && marketing;
+    }
+    if (action === "rejected" || action === "withdrawn") {
+        return !functional && !analytics && !marketing;
+    }
+    if (action === "customized") {
+        return (functional || analytics || marketing) && !(functional && analytics && marketing);
+    }
+    return false;
 }
 
 export const CONSENT_COOKIE_NAME = "mo_consent_v1";
@@ -42,9 +86,29 @@ declare global {
     }
 }
 
+const UUID_V4_REGEX =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function generateRandomUuid(): string {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+    }
+    // RFC 4122 v4 fallback for older browsers
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = Math.floor(Math.random() * 16);
+        const v = c === "x" ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+    });
+}
+
+export function isValidUuidV4(value: unknown): value is string {
+    return typeof value === "string" && UUID_V4_REGEX.test(value);
+}
+
 export function buildConsentRecord(
     categories: Pick<ConsentPreferences, "functional" | "analytics" | "marketing">,
-    status: ConsentStatus
+    status: ConsentStatus,
+    existingConsentId?: string
 ): ConsentRecord {
     const now = new Date();
     const expires = new Date(now.getTime() + CONSENT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
@@ -59,7 +123,107 @@ export function buildConsentRecord(
         },
         updatedAt: now.toISOString(),
         expiresAt: expires.toISOString(),
+        consentId: isValidUuidV4(existingConsentId) ? existingConsentId : generateRandomUuid(),
     };
+}
+
+export function hasConsentChoiceChanged(
+    previous: ConsentRecord | null,
+    next: Pick<ConsentPreferences, "functional" | "analytics" | "marketing">
+): boolean {
+    if (!previous) return true;
+    return (
+        previous.categories.functional !== Boolean(next.functional) ||
+        previous.categories.analytics !== Boolean(next.analytics) ||
+        previous.categories.marketing !== Boolean(next.marketing)
+    );
+}
+
+export function resolveConsentEventAction(
+    previous: ConsentRecord | null,
+    next: Pick<ConsentPreferences, "functional" | "analytics" | "marketing">,
+    status: ConsentStatus,
+    explicitWithdrawal = false
+): ConsentEventAction {
+    if (explicitWithdrawal) return "withdrawn";
+    if (previous) {
+        const revokedOptional =
+            (previous.categories.functional && !next.functional) ||
+            (previous.categories.analytics && !next.analytics) ||
+            (previous.categories.marketing && !next.marketing);
+        const allOff = !next.functional && !next.analytics && !next.marketing;
+        if (revokedOptional && allOff) {
+            return "withdrawn";
+        }
+    }
+    return status;
+}
+
+/**
+ * Privacy-safe consent evidence logger with honest persistence reporting.
+ * Single attempt with short timeout (no unlimited retries).
+ * Failure NEVER blocks rejection/withdrawal; for opt-in actions, callers
+ * inspect `persisted` and `allowOptionalTracking` to enforce safe degraded mode.
+ */
+export async function submitConsentEvidence(
+    payload: ConsentEventPayload
+): Promise<ConsentEvidenceResult> {
+    if (typeof fetch !== "function") {
+        return {
+            status: "degraded_unavailable",
+            persisted: false,
+            allowOptionalTracking: false,
+        };
+    }
+    try {
+        const controller =
+            typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller
+            ? setTimeout(() => controller.abort(), 3000)
+            : null;
+        try {
+            const response = await fetch("/api/privacy/consent-event", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+                keepalive: true,
+                cache: "no-store",
+                signal: controller?.signal,
+            });
+            const body = (await response.json().catch(() => null)) as Partial<ConsentEvidenceResult> | null;
+            if (
+                response.ok &&
+                body &&
+                body.persisted === true &&
+                (body.status === "recorded" || body.status === "duplicate_ignored")
+            ) {
+                return {
+                    status: body.status,
+                    persisted: true,
+                    allowOptionalTracking: Boolean(body.allowOptionalTracking),
+                };
+            }
+            return {
+                status:
+                    body?.status === "degraded_budget_reached" ||
+                    body?.status === "degraded_rate_limited" ||
+                    body?.status === "degraded_pending_migration" ||
+                    body?.status === "degraded_invalid"
+                        ? body.status
+                        : "degraded_unavailable",
+                persisted: false,
+                allowOptionalTracking: false,
+            };
+        } finally {
+            if (timeoutId) clearTimeout(timeoutId);
+        }
+    } catch {
+        return {
+            status: "degraded_unavailable",
+            persisted: false,
+            allowOptionalTracking: false,
+        };
+    }
 }
 
 export function isValidConsentRecord(raw: unknown): raw is ConsentRecord {
@@ -104,6 +268,7 @@ export function readConsentCookie(): ConsentRecord | null {
             },
             updatedAt: parsed.updatedAt,
             expiresAt: parsed.expiresAt,
+            ...(isValidUuidV4(parsed.consentId) ? { consentId: parsed.consentId } : {}),
         };
     } catch {
         return null;

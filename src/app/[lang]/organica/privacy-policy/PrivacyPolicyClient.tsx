@@ -143,7 +143,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                 bullets: [
                     "Order, Invoice & Export Accounting Records: retained for up to 10 years in accordance with Moroccan commercial and tax retention requirements.",
                     "Customer Support & B2B Quotation Inquiries: retained for up to 3 years from the last active correspondence, unless converted into an active commercial relationship.",
-                    "Cookie Consent Preferences (mo_consent_v1): stored locally in your browser for 180 days (6 months), after which you are re-prompted to confirm your preferences.",
+                    "Cookie Consent Preferences (mo_consent_v1) & Server Evidence Log: browser cookie stored for 180 days (6 months). Explicit consent decisions and changes are also recorded server-side using a random pseudonymous UUID (no IP address, email, name, or browsing history) for a provisional 180-day retention period pending final legal validation.",
                     "Analytics Cookies (_ga, _ga_*): only created if you grant Analytics consent; retained per Google Analytics configuration (up to 24 months) and cleared immediately when you withdraw Analytics consent.",
                     "Newsletter Subscriptions: retained until you unsubscribe or request deletion.",
                 ],
@@ -331,7 +331,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                 bullets: [
                     "Commandes, factures et documents comptables/export : jusqu'à 10 ans conformément aux obligations légales marocaines.",
                     "Demandes de contact et devis B2B : jusqu'à 3 ans après le dernier échange actif.",
-                    "Préférences de cookies (mo_consent_v1) : 180 jours (6 mois) dans votre navigateur, puis renouvellement demandé.",
+                    "Préférences de cookies (mo_consent_v1) et journal de preuve : cookie conservé 180 jours (6 mois) dans votre navigateur. Les décisions explicites sont également enregistrées côté serveur via un identifiant UUID aléatoire pseudonymisé (sans IP, e-mail, nom ni historique de navigation) pendant une durée provisoire de 180 jours en attente de validation juridique.",
                     "Cookies Google Analytics (_ga, _ga_*) : créés uniquement en cas d'acceptation Analytique (jusqu'à 24 mois) et supprimés immédiatement en cas de retrait.",
                     "Newsletter : jusqu'à votre désinscription ou demande de suppression.",
                 ],
@@ -519,7 +519,7 @@ const CONTENT: Record<"en" | "fr" | "ar", PrivacyLocaleContent> = {
                 bullets: [
                     "سجلات الطلبات والفواتير والوثائق المحاسبية والتصديرية: حتى 10 سنوات وفق القوانين التجارية والضريبية المغربية.",
                     "استفسارات التواصل وعروض الأسعار B2B: حتى 3 سنوات من آخر تواصل نشط.",
-                    "تفضيلات ملفات تعريف الارتباط (mo_consent_v1): 180 يوماً (6 أشهر) في متصفحك ثم يُعاد طلب تأكيد اختيارك.",
+                    "تفضيلات ملفات تعريف الارتباط (mo_consent_v1) وسجل الإثبات: يُحفظ ملف المتصفح لمدة 180 يوماً (6 أشهر)، كما تُسجَّل قرارات الموافقة الصريحة على الخادم باستخدام معرّف UUID عشوائي مستعار (دون عنوان IP أو بريد إلكتروني أو سجل تصفح) لمدة احتفاظ مؤقتة قدرها 180 يوماً قيد المراجعة القانونية.",
                     "ملفات Google Analytics (_ga, _ga_*): تُنشأ فقط عند قبول التحليلات (حتى 24 شهراً) وتُحذف فوراً عند سحب الموافقة.",
                     "الاشتراك في النشرة البريدية: حتى إلغاء الاشتراك أو طلب الحذف.",
                 ],

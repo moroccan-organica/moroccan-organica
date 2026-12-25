@@ -15,13 +15,18 @@ import {
     buildConsentRecord,
     clearAnalyticsCookies,
     clearFunctionalStorage,
+    CONSENT_POLICY_VERSION,
     ConsentPreferences,
     ConsentRecord,
     ConsentStatus,
     DEFAULT_CONSENT_PREFERENCES,
     ensureGtagShim,
+    generateRandomUuid,
+    hasConsentChoiceChanged,
     initGoogleConsentDefault,
     readConsentCookie,
+    resolveConsentEventAction,
+    submitConsentEvidence,
     updateGoogleConsent,
     writeConsentCookie,
 } from "@/lib/privacy/consent";
@@ -136,15 +141,82 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
     const persistDecision = useCallback(
         (
             categories: Pick<ConsentPreferences, "functional" | "analytics" | "marketing">,
-            status: ConsentStatus
+            status: ConsentStatus,
+            explicitWithdrawal = false
         ) => {
-            const record = buildConsentRecord(categories, status);
-            writeConsentCookie(record);
-            setConsent(record);
+            const previous = consent ?? readConsentCookie();
+            const changed = hasConsentChoiceChanged(previous, categories);
+            const action = resolveConsentEventAction(
+                previous,
+                categories,
+                status,
+                explicitWithdrawal
+            );
+            const requestsOptionalTracking =
+                categories.functional || categories.analytics || categories.marketing;
+
+            // Rejection & withdrawal ALWAYS execute synchronously and locally, even if Supabase is down.
+            if (!requestsOptionalTracking) {
+                const record = buildConsentRecord(categories, status, previous?.consentId);
+                writeConsentCookie(record);
+                setConsent(record);
+                setIsModalOpen(false);
+                applyPreferencesToTrackers(record.categories);
+
+                if (changed && record.consentId) {
+                    void submitConsentEvidence({
+                        consentId: record.consentId,
+                        idempotencyKey: generateRandomUuid(),
+                        action,
+                        functional: false,
+                        analytics: false,
+                        marketing: false,
+                        policyVersion: CONSENT_POLICY_VERSION,
+                    });
+                }
+                return;
+            }
+
+            // No-op if preferences did not change
+            if (!changed) {
+                setIsModalOpen(false);
+                return;
+            }
+
+            // For opt-in decisions (accepted / customized), record consent evidence BEFORE authorizing
+            // new optional tracking. If evidence cannot be persisted (budget reached / outage / pending migration),
+            // enter safe degraded mode: deny optional tracking rather than authorizing unrecorded opt-ins.
+            const candidateRecord = buildConsentRecord(categories, status, previous?.consentId);
             setIsModalOpen(false);
-            applyPreferencesToTrackers(record.categories);
+
+            void (async () => {
+                const result = await submitConsentEvidence({
+                    consentId: candidateRecord.consentId!,
+                    idempotencyKey: generateRandomUuid(),
+                    action,
+                    functional: candidateRecord.categories.functional,
+                    analytics: candidateRecord.categories.analytics,
+                    marketing: candidateRecord.categories.marketing,
+                    policyVersion: CONSENT_POLICY_VERSION,
+                });
+
+                if (result.persisted && result.allowOptionalTracking) {
+                    writeConsentCookie(candidateRecord);
+                    setConsent(candidateRecord);
+                    applyPreferencesToTrackers(candidateRecord.categories);
+                } else {
+                    const degradedRecord = buildConsentRecord(
+                        { functional: false, analytics: false, marketing: false },
+                        "rejected",
+                        candidateRecord.consentId
+                    );
+                    writeConsentCookie(degradedRecord);
+                    setConsent(degradedRecord);
+                    applyPreferencesToTrackers(degradedRecord.categories);
+                }
+            })();
         },
-        [applyPreferencesToTrackers]
+        [applyPreferencesToTrackers, consent]
     );
 
     const acceptAll = useCallback(() => {
@@ -176,8 +248,12 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
     );
 
     const withdrawConsent = useCallback(() => {
-        rejectAll();
-    }, [rejectAll]);
+        persistDecision(
+            { functional: false, analytics: false, marketing: false },
+            "rejected",
+            true
+        );
+    }, [persistDecision]);
 
     const openPreferences = useCallback(() => {
         setIsModalOpen(true);
