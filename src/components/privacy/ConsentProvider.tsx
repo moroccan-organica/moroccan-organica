@@ -52,8 +52,26 @@ const ConsentContext = createContext<ConsentContextValue | undefined>(undefined)
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() || "";
 
-function enableGoogleAnalytics(gaId: string, prefs: ConsentPreferences): void {
+const GA_180D_ROLLOUT_ISO = "2026-12-25T16:19:00.000Z";
+
+function enableGoogleAnalytics(
+    gaId: string,
+    prefs: ConsentPreferences,
+    consentUpdatedAt?: string
+): void {
     if (!gaId || typeof window === "undefined" || typeof document === "undefined") return;
+
+    // Returning visitors who consented BEFORE the 180-day cap deploy may still hold
+    // legacy 24-month _ga / _ga_* cookies. Clear them once so GA4 immediately recreates
+    // them with cookie_expires = 180 days and cookie_update = false.
+    if (
+        consentUpdatedAt &&
+        !Number.isNaN(Date.parse(consentUpdatedAt)) &&
+        Date.parse(consentUpdatedAt) < Date.parse(GA_180D_ROLLOUT_ISO) &&
+        !window.__moGaScriptLoaded
+    ) {
+        clearAnalyticsCookies();
+    }
 
     window[`ga-disable-${gaId}`] = false;
     ensureGtagShim();
@@ -102,27 +120,30 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const prevAnalyticsRef = useRef<boolean>(false);
 
-    const applyPreferencesToTrackers = useCallback((prefs: ConsentPreferences) => {
-        if (prefs.analytics) {
-            if (GA_MEASUREMENT_ID) {
-                enableGoogleAnalytics(GA_MEASUREMENT_ID, prefs);
+    const applyPreferencesToTrackers = useCallback(
+        (prefs: ConsentPreferences, consentUpdatedAt?: string) => {
+            if (prefs.analytics) {
+                if (GA_MEASUREMENT_ID) {
+                    enableGoogleAnalytics(GA_MEASUREMENT_ID, prefs, consentUpdatedAt);
+                } else {
+                    updateGoogleConsent(prefs);
+                }
+                prevAnalyticsRef.current = true;
             } else {
-                updateGoogleConsent(prefs);
+                if (prevAnalyticsRef.current) {
+                    disableGoogleAnalytics(GA_MEASUREMENT_ID, prefs);
+                } else {
+                    updateGoogleConsent(prefs);
+                }
+                prevAnalyticsRef.current = false;
             }
-            prevAnalyticsRef.current = true;
-        } else {
-            if (prevAnalyticsRef.current) {
-                disableGoogleAnalytics(GA_MEASUREMENT_ID, prefs);
-            } else {
-                updateGoogleConsent(prefs);
-            }
-            prevAnalyticsRef.current = false;
-        }
 
-        if (!prefs.functional) {
-            clearFunctionalStorage();
-        }
-    }, []);
+            if (!prefs.functional) {
+                clearFunctionalStorage();
+            }
+        },
+        []
+    );
 
     useEffect(() => {
         // Basic Consent Mode V2: always initialize default denied signals first.
@@ -130,7 +151,7 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
 
         const stored = readConsentCookie();
         if (stored) {
-            applyPreferencesToTrackers(stored.categories);
+            applyPreferencesToTrackers(stored.categories, stored.updatedAt);
         }
 
         const frameId = window.requestAnimationFrame(() => {

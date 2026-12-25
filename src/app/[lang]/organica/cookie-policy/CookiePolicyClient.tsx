@@ -1,17 +1,23 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Cookie, SlidersHorizontal, ShieldCheck } from "lucide-react";
+import { Cookie, SlidersHorizontal, ShieldCheck, ChevronDown } from "lucide-react";
 import InnerHero from "@/components/common/InnerHero";
 import { useConsent } from "@/components/privacy/ConsentProvider";
 import { COOKIE_INVENTORY } from "@/lib/privacy/cookie-inventory";
-import { CONSENT_POLICY_VERSION, CONSENT_RETENTION_DAYS } from "@/lib/privacy/consent";
+import {
+    CONSENT_POLICY_VERSION,
+    CONSENT_RETENTION_DAYS,
+    type ConsentCategory,
+} from "@/lib/privacy/consent";
 import { getLocalizedHref } from "@/lib/utils";
 
 interface CookiePolicyClientProps {
     lang: string;
 }
+
+const CATEGORIES: ConsentCategory[] = ["necessary", "functional", "analytics", "marketing"];
 
 const COPY = {
     en: {
@@ -34,16 +40,48 @@ const COPY = {
             "Browser vs. Server Storage: your active preference cookie (mo_consent_v1) is stored locally in your browser. Separately, explicit consent decisions and subsequent changes are recorded server-side in our Supabase database (cookie_consent_events) using only a random pseudonymous consent UUID, action type, category flags, policy version, and server timestamp—never IP addresses, emails, names, or browsing history—with a provisional 180-day retention period.",
             "Google Analytics Cookie Lifetime vs. Server Retention: browser cookies (_ga, _ga_*) are capped at 180 days (6 months) with automatic sliding renewal disabled (cookie_update: false) to align with Moroccan CNDP Deliberation No. D-939-2025 (28 November 2025). Server-side GA4 event retention is configured separately inside Google Analytics Admin.",
         ],
-        tableTitle: "3. Real Inventory of Cookies & Browser Storage",
-        tableHeaders: ["Name / Technology", "Provider", "Category", "Type", "Retention", "Consent", "Purpose"],
-        categoryLabels: {
-            necessary: "Strictly Necessary",
-            functional: "Functional",
-            analytics: "Analytics",
-            marketing: "Marketing",
+        accordionHeading: "Cookies We Use",
+        accordionSubtitle:
+            "Expand any category below to inspect every verified cookie, browser storage key, provider, retention period, and consent requirement.",
+        categoryMeta: {
+            necessary: {
+                title: "Strictly Necessary Cookies",
+                description:
+                    "Required for core shopping, checkout, payment security, anti-spam protection, and storing your cookie preferences. Always active.",
+                badge: "Always active",
+            },
+            functional: {
+                title: "Functional Cookies",
+                description:
+                    "Support optional display preferences and embedded third-party content such as Google Maps on our Contact page.",
+                badge: "Optional — Consent required",
+            },
+            analytics: {
+                title: "Analytics Cookies",
+                description:
+                    "Help us understand aggregated page visits and site speed under Basic Consent Mode V2. Disabled until you opt in.",
+                badge: "Optional — Consent required",
+            },
+            marketing: {
+                title: "Marketing Cookies",
+                description:
+                    "Reserved for advertising measurement if ever introduced. No marketing or advertising cookies are currently deployed.",
+                badge: "None currently active",
+            },
         },
-        yes: "Required",
-        no: "Exempt",
+        fieldLabels: {
+            provider: "Provider",
+            storageType: "Storage Type",
+            retention: "Retention",
+            consent: "Consent",
+            purpose: "Purpose",
+        },
+        emptyMarketing:
+            "Moroccan Organica currently does not deploy any third-party marketing, advertising, or remarketing cookies (such as Meta Pixel or Google Ads tags) on this website.",
+        yes: "Consent required",
+        no: "Exempt (strictly necessary)",
+        itemSingular: "entry",
+        itemPlural: "entries",
         browserTitle: "4. Managing Cookies in Your Browser",
         browserBody:
             "In addition to our Cookie Preferences Center, you can delete or block cookies directly through your browser settings (Chrome, Safari, Firefox, Edge). Please note that blocking strictly necessary storage may prevent the shopping cart or checkout from functioning properly.",
@@ -71,16 +109,48 @@ const COPY = {
             "Stockage navigateur vs serveur : votre cookie actif (mo_consent_v1) est conservé localement dans votre navigateur. En parallèle, chaque décision explicite ou modification est enregistrée côté serveur dans Supabase (cookie_consent_events) avec uniquement un identifiant UUID aléatoire pseudonymisé, le type d'action, les catégories choisies, la version de la politique et l'horodatage serveur—sans adresse IP, e-mail, nom ni historique de navigation—pour une durée provisoire de 180 jours.",
             "Durée des cookies GA4 vs conservation serveur : les cookies navigateur (_ga, _ga_*) sont plafonnés à 180 jours (6 mois) sans renouvellement glissant (cookie_update: false) conformément à la délibération CNDP n° D-939-2025 du 28 novembre 2025. La rétention des événements côté serveur GA4 est paramétrée séparément dans Google Analytics Admin.",
         ],
-        tableTitle: "3. Inventaire réel des cookies et stockages utilisés",
-        tableHeaders: ["Nom / Technologie", "Fournisseur", "Catégorie", "Type", "Durée", "Consentement", "Finalité"],
-        categoryLabels: {
-            necessary: "Strictement nécessaire",
-            functional: "Fonctionnel",
-            analytics: "Analytique",
-            marketing: "Marketing",
+        accordionHeading: "Les cookies que nous utilisons",
+        accordionSubtitle:
+            "Dépliez chaque catégorie pour consulter les cookies et stockages vérifiés, leur fournisseur, leur durée de conservation et l'exigence de consentement.",
+        categoryMeta: {
+            necessary: {
+                title: "Cookies strictement nécessaires",
+                description:
+                    "Indispensables au panier, au paiement sécurisé, à la protection anti-spam et à la mémorisation de vos préférences. Toujours actifs.",
+                badge: "Toujours actifs",
+            },
+            functional: {
+                title: "Cookies fonctionnels",
+                description:
+                    "Mémorisent des préférences optionnelles et autorisent l'affichage de contenus intégrés comme Google Maps sur la page Contact.",
+                badge: "Optionnel — Consentement requis",
+            },
+            analytics: {
+                title: "Cookies analytiques",
+                description:
+                    "Permettent la mesure d'audience agrégée et des performances sous Google Consent Mode V2 basique. Désactivés par défaut.",
+                badge: "Optionnel — Consentement requis",
+            },
+            marketing: {
+                title: "Cookies marketing",
+                description:
+                    "Réservés à la mesure publicitaire si elle était déployée ultérieurement. Aucun cookie marketing n'est actif actuellement.",
+                badge: "Aucun actif actuellement",
+            },
         },
-        yes: "Requis",
-        no: "Exempté",
+        fieldLabels: {
+            provider: "Fournisseur",
+            storageType: "Type de stockage",
+            retention: "Conservation",
+            consent: "Consentement",
+            purpose: "Finalité",
+        },
+        emptyMarketing:
+            "Moroccan Organica ne déploie actuellement aucun cookie marketing, publicitaire ou de reciblage tiers (tel que Meta Pixel ou Google Ads) sur ce site.",
+        yes: "Consentement requis",
+        no: "Exempté (strictement nécessaire)",
+        itemSingular: "entrée",
+        itemPlural: "entrées",
         browserTitle: "4. Paramétrage dans votre navigateur",
         browserBody:
             "Outre notre centre de préférences, vous pouvez supprimer ou bloquer les cookies depuis les paramètres de votre navigateur (Chrome, Safari, Firefox, Edge). Le blocage des stockages strictement nécessaires peut toutefois empêcher le bon fonctionnement du panier ou du paiement.",
@@ -108,16 +178,48 @@ const COPY = {
             "التمييز بين تخزين المتصفح والخادم: يُحفظ ملف تفضيلاتك النشط (mo_consent_v1) محلياً في متصفحك. وبشكل منفصل، تُسجَّل قرارات الموافقة الصريحة وتغييراتها على الخادم في قاعدة بيانات Supabase (جدول cookie_consent_events) باستخدام معرّف UUID عشوائي مستعار، ونوع القرار، والفئات المختارة، وإصدار السياسة، وتوقيت الخادم فقط—دون عنوان IP أو بريد إلكتروني أو اسم أو سجل تصفح—لمدة احتفاظ مؤقتة قدرها 180 يوماً.",
             "التمييز بين عمر ملفات GA4 ومدة حفظ بيانات الخادم: حُدِّد عمر ملفات تعريف الارتباط (_ga و_ga_*) في المتصفح بحد أقصى 180 يوماً (6 أشهر) مع إيقاف التمديد التلقائي (cookie_update: false) اتساقاً مع مداولة اللجنة الوطنية CNDP رقم D-939-2025 بتاريخ 28 نوفمبر 2025. أما مدة الاحتفاظ بالبيانات على خوادم Google فتُضبط بشكل منفصل داخل إعدادات GA4.",
         ],
-        tableTitle: "3. الجرد الفعلي لملفات تعريف الارتباط وتخزين المتصفح",
-        tableHeaders: ["الاسم / التقنية", "المزوّد", "الفئة", "النوع", "المدة", "الموافقة", "الغرض"],
-        categoryLabels: {
-            necessary: "ضروري",
-            functional: "وظيفي",
-            analytics: "تحليلات",
-            marketing: "تسويق",
+        accordionHeading: "ملفات تعريف الارتباط التي نستخدمها",
+        accordionSubtitle:
+            "افتح أي فئة أدناه للاطلاع على كل ملف أو مفتاح تخزين موثق، ومزوده، والغرض منه، ومدة الاحتفاظ به، ومتطلبات الموافقة.",
+        categoryMeta: {
+            necessary: {
+                title: "ملفات تعريف الارتباط الضرورية",
+                description:
+                    "أساسية لتشغيل سلة التسوق وإتمام الدفع وحماية النماذج وحفظ تفضيلات الموافقة. مفعّلة دائماً.",
+                badge: "مفعّلة دائماً",
+            },
+            functional: {
+                title: "ملفات تعريف الارتباط الوظيفية",
+                description:
+                    "تدعم تفضيلات العرض الاختيارية والمحتوى المضمّن مثل خريطة Google Maps في صفحة الاتصال.",
+                badge: "اختيارية — تتطلب موافقة",
+            },
+            analytics: {
+                title: "ملفات تعريف الارتباط التحليلية",
+                description:
+                    "تساعدنا على قياس الأداء والزيارات المجمّعة وفق الوضع الأساسي لـ Google Consent Mode V2. معطّلة افتراضياً.",
+                badge: "اختيارية — تتطلب موافقة",
+            },
+            marketing: {
+                title: "ملفات تعريف الارتباط التسويقية",
+                description:
+                    "مخصصة للقياس الإعلاني في حال تفعيله مستقبلاً. لا يوجد حالياً أي ملف تسويقي نشط على الموقع.",
+                badge: "لا يوجد حالياً",
+            },
         },
-        yes: "مطلوبة",
-        no: "معفى",
+        fieldLabels: {
+            provider: "المزوّد",
+            storageType: "نوع التخزين",
+            retention: "مدة الاحتفاظ",
+            consent: "الموافقة",
+            purpose: "الغرض",
+        },
+        emptyMarketing:
+            "لا تستخدم شركة ORGANICA GROUP حالياً أي ملفات تعريف ارتباط تسويقية أو إعلانية من أطراف ثالثة (مثل Meta Pixel أو Google Ads) على هذا الموقع.",
+        yes: "تتطلب موافقة",
+        no: "معفاة (ضرورية)",
+        itemSingular: "عنصر",
+        itemPlural: "عناصر",
         browserTitle: "4. إدارة ملفات تعريف الارتباط عبر المتصفح",
         browserBody:
             "إضافةً إلى مركز تفضيلات ملفات تعريف الارتباط، يمكنك حذف أو حظر الملفات من إعدادات متصفحك (Chrome أو Safari أو Firefox أو Edge)، مع العلم بأن حظر التخزين الضروري قد يعطّل عمل سلة التسوق أو الدفع.",
@@ -129,9 +231,20 @@ const COPY = {
 
 export default function CookiePolicyClient({ lang }: CookiePolicyClientProps) {
     const { openPreferences } = useConsent();
+    const [openCategories, setOpenCategories] = useState<Record<ConsentCategory, boolean>>({
+        necessary: true,
+        functional: false,
+        analytics: false,
+        marketing: false,
+    });
+
     const isAr = lang === "ar";
     const langKey = (lang === "fr" || lang === "ar" ? lang : "en") as "en" | "fr" | "ar";
     const t = COPY[langKey];
+
+    const toggleCategory = (cat: ConsentCategory) => {
+        setOpenCategories((prev) => ({ ...prev, [cat]: !prev[cat] }));
+    };
 
     return (
         <div
@@ -155,7 +268,7 @@ export default function CookiePolicyClient({ lang }: CookiePolicyClientProps) {
             />
 
             <section className="py-12 md:py-16">
-                <div className="container-main max-w-5xl space-y-6">
+                <div className="container-main max-w-4xl space-y-6">
                     {/* Quick Action Bar */}
                     <div className="rounded-2xl bg-white border border-[#D5DFC1] shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
@@ -214,69 +327,158 @@ export default function CookiePolicyClient({ lang }: CookiePolicyClientProps) {
                         </div>
                     </div>
 
-                    {/* Section 3: Real Cookie & Storage Table */}
+                    {/* Section 3: Accessible Cookie Inventory Accordion (SSR HTML preserved) */}
                     <div className="rounded-2xl bg-white border border-[#D5DFC1] p-6 sm:p-8">
-                        <h2 className="font-serif text-xl font-bold text-[#153B24] mb-4">
-                            {t.tableTitle}
-                        </h2>
-                        <div className="overflow-x-auto -mx-2 px-2">
-                            <table className="w-full text-xs sm:text-sm border-collapse min-w-[720px]">
-                                <thead>
-                                    <tr className="bg-[#153B24] text-[#FAFBF0]">
-                                        {t.tableHeaders.map((header) => (
-                                            <th
-                                                key={header}
-                                                className="text-start font-semibold px-3 py-3 first:rounded-ts-xl last:rounded-te-xl"
+                        <div className="mb-5">
+                            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#153B24] mb-1.5">
+                                {t.accordionHeading}
+                            </h2>
+                            <p className="text-sm text-[#4A6452] leading-relaxed">
+                                {t.accordionSubtitle}
+                            </p>
+                        </div>
+
+                        <div className="space-y-3" data-testid="cookie-accordion-group">
+                            {CATEGORIES.map((category) => {
+                                const items = COOKIE_INVENTORY.filter((item) => item.category === category);
+                                const isOpen = openCategories[category];
+                                const meta = t.categoryMeta[category];
+                                const panelId = `cookie-panel-${category}`;
+                                const triggerId = `cookie-trigger-${category}`;
+                                const isNecessary = category === "necessary";
+
+                                return (
+                                    <div
+                                        key={category}
+                                        className={`rounded-xl border transition-colors ${
+                                            isNecessary
+                                                ? "border-[#B9D399] bg-[#FAFBF0]/70"
+                                                : "border-[#D5DFC1] bg-white"
+                                        }`}
+                                    >
+                                        <h3 className="m-0">
+                                            <button
+                                                id={triggerId}
+                                                type="button"
+                                                aria-expanded={isOpen}
+                                                aria-controls={panelId}
+                                                data-testid={`cookie-accordion-${category}`}
+                                                onClick={() => toggleCategory(category)}
+                                                className="w-full flex items-start sm:items-center justify-between gap-4 p-4 sm:p-5 text-start rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#153B24] focus-visible:ring-inset cursor-pointer"
                                             >
-                                                {header}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-[#E4EDC7]">
-                                    {COOKIE_INVENTORY.map((item) => (
-                                        <tr key={item.name} className="hover:bg-[#FAFBF0]">
-                                            <td className="px-3 py-3 font-mono text-xs font-semibold text-[#153B24] align-top">
-                                                {item.name}
-                                            </td>
-                                            <td className="px-3 py-3 text-[#2B4634] align-top">
-                                                {item.provider}
-                                            </td>
-                                            <td className="px-3 py-3 align-top">
-                                                <span
-                                                    className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                                                        item.category === "necessary"
-                                                            ? "bg-[#E4EDC7] text-[#153B24]"
-                                                            : item.category === "analytics"
-                                                                ? "bg-amber-100 text-amber-900"
-                                                                : "bg-emerald-50 text-emerald-900"
+                                                <div className="min-w-0 space-y-1">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="font-serif text-base sm:text-lg font-bold text-[#153B24]">
+                                                            {meta.title}
+                                                        </span>
+                                                        <span
+                                                            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap ${
+                                                                isNecessary
+                                                                    ? "bg-[#E4EDC7] text-[#153B24]"
+                                                                    : category === "marketing"
+                                                                        ? "bg-[#F2F6E2] text-[#4A6452]"
+                                                                        : "bg-amber-50 text-amber-900 border border-amber-200"
+                                                            }`}
+                                                        >
+                                                            {meta.badge}
+                                                        </span>
+                                                        <span className="text-[11px] font-medium text-[#4A6452]">
+                                                            ({items.length}{" "}
+                                                            {items.length === 1 ? t.itemSingular : t.itemPlural})
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-xs sm:text-sm text-[#35533F] leading-relaxed">
+                                                        {meta.description}
+                                                    </p>
+                                                </div>
+                                                <ChevronDown
+                                                    aria-hidden="true"
+                                                    className={`w-5 h-5 text-[#153B24] shrink-0 mt-1 sm:mt-0 transition-transform duration-200 motion-reduce:transition-none ${
+                                                        isOpen ? "rotate-180" : ""
                                                     }`}
-                                                >
-                                                    {t.categoryLabels[item.category]}
-                                                </span>
-                                            </td>
-                                            <td className="px-3 py-3 text-[#4A6452] align-top whitespace-nowrap">
-                                                {item.storageType}
-                                            </td>
-                                            <td className="px-3 py-3 text-[#2B4634] align-top">
-                                                {item.retention[langKey]}
-                                            </td>
-                                            <td className="px-3 py-3 align-top whitespace-nowrap">
-                                                <span
-                                                    className={`text-xs font-semibold ${
-                                                        item.consentRequired ? "text-amber-800" : "text-[#398B16]"
-                                                    }`}
-                                                >
-                                                    {item.consentRequired ? t.yes : t.no}
-                                                </span>
-                                            </td>
-                                            <td className="px-3 py-3 text-[#2B4634] align-top leading-relaxed">
-                                                {item.purpose[langKey]}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                                />
+                                            </button>
+                                        </h3>
+
+                                        {/* Lightweight CSS Grid height transition keeps all items in SSR HTML */}
+                                        <div
+                                            id={panelId}
+                                            role="region"
+                                            aria-labelledby={triggerId}
+                                            aria-hidden={!isOpen}
+                                            className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
+                                                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                                            }`}
+                                        >
+                                            <div className="overflow-hidden">
+                                                <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-1 border-t border-[#E4EDC7] space-y-3">
+                                                    {items.length === 0 ? (
+                                                        <p className="text-sm text-[#35533F] leading-relaxed py-2">
+                                                            {t.emptyMarketing}
+                                                        </p>
+                                                    ) : (
+                                                        items.map((item) => (
+                                                            <div
+                                                                key={item.name}
+                                                                className="rounded-lg border border-[#E4EDC7] bg-white p-4 space-y-2.5"
+                                                            >
+                                                                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#F2F6E2]">
+                                                                    <code className="font-mono text-xs sm:text-sm font-bold text-[#153B24] break-all">
+                                                                        {item.name}
+                                                                    </code>
+                                                                    <span
+                                                                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                                                            item.consentRequired
+                                                                                ? "bg-amber-50 text-amber-900"
+                                                                                : "bg-[#E4EDC7] text-[#153B24]"
+                                                                        }`}
+                                                                    >
+                                                                        {item.consentRequired ? t.yes : t.no}
+                                                                    </span>
+                                                                </div>
+                                                                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm">
+                                                                    <div>
+                                                                        <dt className="font-semibold text-[#4A6452]">
+                                                                            {t.fieldLabels.provider}
+                                                                        </dt>
+                                                                        <dd className="text-[#153B24]">
+                                                                            {item.provider}
+                                                                        </dd>
+                                                                    </div>
+                                                                    <div>
+                                                                        <dt className="font-semibold text-[#4A6452]">
+                                                                            {t.fieldLabels.storageType}
+                                                                        </dt>
+                                                                        <dd className="text-[#153B24]">
+                                                                            {item.storageType}
+                                                                        </dd>
+                                                                    </div>
+                                                                    <div className="sm:col-span-2">
+                                                                        <dt className="font-semibold text-[#4A6452]">
+                                                                            {t.fieldLabels.retention}
+                                                                        </dt>
+                                                                        <dd className="text-[#2B4634] leading-relaxed">
+                                                                            {item.retention[langKey]}
+                                                                        </dd>
+                                                                    </div>
+                                                                    <div className="sm:col-span-2">
+                                                                        <dt className="font-semibold text-[#4A6452]">
+                                                                            {t.fieldLabels.purpose}
+                                                                        </dt>
+                                                                        <dd className="text-[#2B4634] leading-relaxed">
+                                                                            {item.purpose[langKey]}
+                                                                        </dd>
+                                                                    </div>
+                                                                </dl>
+                                                            </div>
+                                                        ))
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
                         </div>
                     </div>
 
