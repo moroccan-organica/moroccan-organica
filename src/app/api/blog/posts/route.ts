@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminSession } from '@/lib/admin-auth';
 
 function generateSlug(title: string): string {
   return title
@@ -154,7 +155,10 @@ async function getDefaultAuthorId(): Promise<string> {
 // POST /api/blog/posts - Create a new post
 export async function POST(request: NextRequest) {
   try {
-    const authorId = await getDefaultAuthorId();
+    const { session, errorResponse } = await requireAdminSession();
+    if (errorResponse) return errorResponse;
+
+    const authorId = session?.user?.id || (await getDefaultAuthorId());
 
     const body = await request.json();
     const { title, titleAr, content, contentAr, excerpt, excerptAr, categoryId, tags, featuredImageUrl, status, metaTitle, metaDescription } = body;

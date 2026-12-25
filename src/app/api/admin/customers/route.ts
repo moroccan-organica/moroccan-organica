@@ -1,15 +1,11 @@
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { PRIVATE_NO_STORE_HEADERS, requireAdminSession } from '@/lib/admin-auth';
 
 export async function GET(request: NextRequest) {
     try {
-        const session = await getServerSession(authOptions);
-
-        if (!session) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+        const { errorResponse } = await requireAdminSession();
+        if (errorResponse) return errorResponse;
 
         const { searchParams } = new URL(request.url);
         const page = parseInt(searchParams.get('page') || '1');
@@ -50,20 +46,23 @@ export async function GET(request: NextRequest) {
             }
         }));
 
-        return NextResponse.json({
-            customers: formattedCustomers,
-            pagination: {
-                total: total || 0,
-                page,
-                limit,
-                totalPages: Math.ceil((total || 0) / limit),
+        return NextResponse.json(
+            {
+                customers: formattedCustomers,
+                pagination: {
+                    total: total || 0,
+                    page,
+                    limit,
+                    totalPages: Math.ceil((total || 0) / limit),
+                },
             },
-        });
+            { headers: PRIVATE_NO_STORE_HEADERS }
+        );
     } catch (error) {
         console.error('Error fetching customers:', error);
         return NextResponse.json(
             { error: 'Failed to fetch customers' },
-            { status: 500 }
+            { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
         );
     }
 }

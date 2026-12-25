@@ -1,8 +1,12 @@
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { NextResponse } from 'next/server';
+import { PRIVATE_NO_STORE_HEADERS, requireAdminSession } from '@/lib/admin-auth';
 
 export async function GET() {
     try {
+        const { errorResponse } = await requireAdminSession();
+        if (errorResponse) return errorResponse;
+
         const { data: orders, error } = await supabaseAdmin
             .from('Order')
             .select(`
@@ -46,12 +50,14 @@ export async function GET() {
             }))
         }));
 
-        return NextResponse.json(formattedOrders);
+        return NextResponse.json(formattedOrders, {
+            headers: PRIVATE_NO_STORE_HEADERS,
+        });
     } catch (error) {
         console.error('Error fetching orders:', error);
         return NextResponse.json(
             { error: 'Failed to fetch orders' },
-            { status: 500 }
+            { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
         );
     }
 }
