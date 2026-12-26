@@ -348,8 +348,11 @@ export function ensureGtagShim(): void {
     if (typeof window === "undefined") return;
     window.dataLayer = window.dataLayer || [];
     if (typeof window.gtag !== "function") {
-        window.gtag = function gtag(...args: unknown[]) {
-            window.dataLayer?.push(args);
+        // Google gtag.js strictly requires the native Arguments object (not a rest-param Array).
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        window.gtag = function gtag(..._args: unknown[]) {
+            // eslint-disable-next-line prefer-rest-params
+            window.dataLayer?.push(arguments);
         };
     }
 }
